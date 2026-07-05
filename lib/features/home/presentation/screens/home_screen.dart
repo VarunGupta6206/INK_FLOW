@@ -1,25 +1,29 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../core/constants/app_constants.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/responsive_utils.dart';
-import '../../../../shared/widgets/ghost_outline_container.dart';
-import '../../../../shared/widgets/section_header.dart';
-import '../../../../shared/widgets/file_card.dart';
 import '../../../../shared/widgets/animated_scale_button.dart';
+import '../../../../shared/widgets/ghost_outline_container.dart';
+import '../../widgets/continue_working_section.dart';
+import '../../widgets/favorite_notebooks_section.dart';
+import '../../widgets/quick_actions_section.dart';
+import '../../widgets/recent_pdfs_section.dart';
+import '../../widgets/statistics_card.dart';
+import '../../widgets/templates_section.dart';
 
 /// Home Dashboard matching Stitch design.
 /// Features greeting, Quick Capture bento card, calendar widget,
-/// and recent files horizontal carousel.
-class HomeScreen extends StatelessWidget {
+/// and provider-backed dashboard sections.
+class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final colorScheme = context.colorScheme;
     final margin = ResponsiveUtils.horizontalMargin(context);
 
@@ -43,7 +47,7 @@ class HomeScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Good Morning,',
+                        _greeting(),
                         style: AppTypography.labelMd.copyWith(
                           color: colorScheme.onSurfaceVariant,
                         ),
@@ -105,62 +109,51 @@ class HomeScreen extends StatelessWidget {
 
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
 
-          // ─── Recent Files ───
+          // ─── Quick Actions ───
+          SliverToBoxAdapter(child: QuickActionsSection(margin: margin)),
+
+          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
+
+          // ─── Continue Working ───
           SliverToBoxAdapter(
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: margin),
-              child: SectionHeader(
-                title: 'Recent Files',
-                actionLabel: 'View All',
-                onAction: () => context.go(AppRoutes.recentFiles),
-              ),
-            ),
+            child: ContinueWorkingSection(margin: margin),
           ),
 
+          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
+
+          // ─── Favorite Notebooks ───
           SliverToBoxAdapter(
-            child: SizedBox(
-              height: AppConstants.fileCardHeight,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: EdgeInsets.symmetric(horizontal: margin),
-                physics: const BouncingScrollPhysics(),
-                children: [
-                  FileCard(
-                    title: 'Novel Chapter 4',
-                    subtitle:
-                        'The protagonist finally reaches the edge of the known city, looking out...',
-                    icon: Icons.description,
-                    iconColor: colorScheme.secondary,
-                    timestamp: '2 hrs ago',
-                  ),
-                  const SizedBox(width: AppSpacing.lg),
-                  FileCard(
-                    title: 'Character Sketches',
-                    subtitle: 'Visual character development sketches',
-                    icon: Icons.draw,
-                    iconColor: colorScheme.primary,
-                    timestamp: 'Yesterday',
-                  ),
-                  const SizedBox(width: AppSpacing.lg),
-                  FileCard(
-                    title: 'Meeting Notes: Q4',
-                    subtitle:
-                        '- Discuss timeline for release\n- Budget allocation review',
-                    icon: Icons.article,
-                    iconColor: colorScheme.secondary,
-                    timestamp: 'Oct 20',
-                  ),
-                  const SizedBox(width: AppSpacing.lg),
-                ],
-              ),
-            ),
+            child: FavoriteNotebooksSection(margin: margin),
           ),
+
+          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
+
+          // ─── Templates ───
+          SliverToBoxAdapter(child: TemplatesSection(margin: margin)),
+
+          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
+
+          // ─── Statistics ───
+          SliverToBoxAdapter(child: StatisticsCard(margin: margin)),
+
+          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
+
+          // ─── Recent PDFs ───
+          SliverToBoxAdapter(child: RecentPdfsSection(margin: margin)),
 
           // Bottom padding for mobile nav
           const SliverToBoxAdapter(child: SizedBox(height: 120)),
         ],
       ),
     );
+  }
+
+  /// Returns time-appropriate greeting.
+  String _greeting() {
+    final hour = DateTime.now().hour;
+    if (hour < 12) return 'Good Morning,';
+    if (hour < 17) return 'Good Afternoon,';
+    return 'Good Evening,';
   }
 }
 
@@ -280,7 +273,7 @@ class _CalendarWidget extends StatelessWidget {
                 ),
               ),
               Text(
-                'Oct 24',
+                _todayFormatted(),
                 style: AppTypography.headlineMd.copyWith(
                   color: colorScheme.onSurface,
                 ),
@@ -307,6 +300,15 @@ class _CalendarWidget extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  String _todayFormatted() {
+    final now = DateTime.now();
+    const months = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    ];
+    return '${months[now.month - 1]} ${now.day}';
   }
 }
 

@@ -1,12 +1,24 @@
 import 'package:get_it/get_it.dart';
 
+import '../../features/home/data/home_repositories.dart';
+import '../../features/notebooks/data/note_repository.dart';
+import '../../features/notebooks/data/notebook_repository.dart';
+
 /// Global GetIt service locator instance.
 final getIt = GetIt.instance;
 
 /// Initialize all dependency injection bindings.
 Future<void> configureDependencies() async {
-  // Register services, repositories, and data sources here.
-  // For Phase 1, we use mock data so no registrations needed yet.
-  // Example:
-  // getIt.registerLazySingleton<NotebookRepository>(() => NotebookRepositoryImpl());
+  // ─── Notebooks ───
+  getIt.registerLazySingleton<NotebookRepository>(
+    () => const MockNotebookRepository(),
+  );
+  getIt.registerLazySingleton<NoteRepository>(() => const MockNoteRepository());
+
+  // ─── Home ───
+  getIt.registerLazySingleton<TemplateRepository>(
+    () => const MockTemplateRepository(),
+  );
+  getIt.registerLazySingleton<PdfRepository>(() => const MockPdfRepository());
+  getIt.registerLazySingleton<TagRepository>(() => const MockTagRepository());
 }

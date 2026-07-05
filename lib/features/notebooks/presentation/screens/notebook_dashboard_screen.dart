@@ -1,45 +1,38 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/router/app_router.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/responsive_utils.dart';
+import '../../../../shared/widgets/empty_state.dart';
 import '../../../../shared/widgets/notebook_card.dart';
+import '../../domain/notebook.dart';
+import '../../providers/notebook_providers.dart';
+import '../../widgets/notebook_folder_chips.dart';
+import '../../widgets/notebook_list_tile.dart';
+import '../../widgets/notebook_sort_menu.dart';
 
-/// Notebook Dashboard with responsive grid of notebook cards.
-class NotebookDashboardScreen extends StatelessWidget {
+/// Notebook Dashboard with sorting, filtering, grid/list toggle,
+/// and provider-backed data. Responsive layout.
+class NotebookDashboardScreen extends ConsumerWidget {
   const NotebookDashboardScreen({super.key});
 
-  static const _mockNotebooks = [
-    _NotebookData(
-      id: '1',
-      title: 'Project Alpha',
-      subtitle: 'Updated 2h ago • 42 pages',
-      spineColor: AppColors.primary,
-    ),
-    _NotebookData(
-      id: '2',
-      title: 'Daily Reflections',
-      subtitle: 'Updated yesterday • 128 pages',
-      spineColor: AppColors.secondary,
-    ),
-    _NotebookData(
-      id: '3',
-      title: 'Design Ideas',
-      subtitle: 'Updated Oct 12 • 15 pages',
-      spineColor: AppColors.tertiary,
-    ),
-  ];
-
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final colorScheme = context.colorScheme;
     final margin = ResponsiveUtils.horizontalMargin(context);
     final columns = ResponsiveUtils.notebookGridColumns(context);
+
+    final notebooks = ref.watch(filteredNotebooksProvider);
+    final folders = ref.watch(foldersProvider);
+    final currentSort = ref.watch(notebookSortProvider);
+    final viewMode = ref.watch(notebookViewModeProvider);
+    final selectedFolder = ref.watch(notebookFolderFilterProvider);
 
     return Scaffold(
       body: CustomScrollView(
@@ -48,78 +41,156 @@ class NotebookDashboardScreen extends StatelessWidget {
           SliverToBoxAdapter(
             child: Padding(
               padding: EdgeInsets.fromLTRB(
-                margin,
-                AppSpacing.lg,
-                margin,
-                AppSpacing.lg,
+                margin, AppSpacing.lg, margin, AppSpacing.md,
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'All Notebooks',
-                    style: AppTypography.headlineMd.copyWith(
-                      color: colorScheme.onSurface,
-                    ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Notebooks',
+                        style: AppTypography.headlineXl.copyWith(
+                          color: colorScheme.onSurface,
+                        ),
+                      ),
+                      Row(
+                        children: [
+                          // Grid / List toggle
+                          IconButton(
+                            onPressed: () {
+                              ref
+                                  .read(notebookViewModeProvider.notifier)
+                                  .state = viewMode == NotebookViewMode.grid
+                                      ? NotebookViewMode.list
+                                      : NotebookViewMode.grid;
+                            },
+                            icon: Icon(
+                              viewMode == NotebookViewMode.grid
+                                  ? Icons.view_list_rounded
+                                  : Icons.grid_view_rounded,
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                          IconButton(
+                            onPressed: () => context.go(AppRoutes.search),
+                            icon: Icon(
+                              Icons.search,
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
-                  IconButton(
-                    onPressed: () => context.go(AppRoutes.search),
-                    icon: Icon(
-                      Icons.search,
-                      color: colorScheme.onSurfaceVariant,
-                    ),
+                  const SizedBox(height: AppSpacing.md),
+
+                  // ─── Folder chips + sort ───
+                  Row(
+                    children: [
+                      Expanded(
+                        child: NotebookFolderChips(
+                          folders: folders,
+                          selectedFolderId: selectedFolder,
+                          onSelected: (folderId) {
+                            ref
+                                .read(notebookFolderFilterProvider.notifier)
+                                .state = folderId;
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.md),
+                      NotebookSortMenu(
+                        currentSort: currentSort,
+                        onSelected: (sort) {
+                          ref.read(notebookSortProvider.notifier).state = sort;
+                        },
+                      ),
+                    ],
                   ),
                 ],
               ),
             ),
           ),
 
-          // ─── Notebook Grid ───
-          SliverPadding(
-            padding: EdgeInsets.symmetric(horizontal: margin),
-            sliver: SliverGrid(
-              delegate: SliverChildBuilderDelegate((context, index) {
-                if (index < _mockNotebooks.length) {
-                  final notebook = _mockNotebooks[index];
-                  return NotebookCard(
-                    id: notebook.id,
-                    title: notebook.title,
-                    subtitle: notebook.subtitle,
-                    spineColor: notebook.spineColor,
-                    onTap: () => context.go('/notebooks/${notebook.id}'),
-                  );
-                }
-                // New Notebook card
-                return _NewNotebookCard();
-              }, childCount: _mockNotebooks.length + 1),
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: columns,
-                mainAxisSpacing: AppSpacing.gutter,
-                crossAxisSpacing: AppSpacing.gutter,
-                childAspectRatio: 0.75,
+          // ─── Empty state ───
+          if (notebooks.isEmpty)
+            const SliverFillRemaining(
+              hasScrollBody: false,
+              child: EmptyState(
+                icon: Icons.menu_book_outlined,
+                title: 'No notebooks yet',
+                subtitle: 'Create your first notebook to get started.',
               ),
             ),
-          ),
+
+          // ─── Grid View ───
+          if (notebooks.isNotEmpty &&
+              viewMode == NotebookViewMode.grid)
+            SliverPadding(
+              padding: EdgeInsets.symmetric(horizontal: margin),
+              sliver: SliverGrid(
+                delegate: SliverChildBuilderDelegate(
+                  (context, index) {
+                    if (index < notebooks.length) {
+                      final nb = notebooks[index];
+                      return NotebookCard(
+                        id: nb.id,
+                        title: nb.title,
+                        subtitle:
+                            '${nb.pageCount} pages • ${DateFormat.MMMd().format(nb.lastModified)}',
+                        spineColor: nb.spineColor,
+                        onTap: () => context.go('/notebooks/${nb.id}'),
+                      );
+                    }
+                    // "New Notebook" card
+                    return _NewNotebookCard();
+                  },
+                  childCount: notebooks.length + 1,
+                ),
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: columns,
+                  mainAxisSpacing: AppSpacing.gutter,
+                  crossAxisSpacing: AppSpacing.gutter,
+                  childAspectRatio: 0.75,
+                ),
+              ),
+            ),
+
+          // ─── List View ───
+          if (notebooks.isNotEmpty &&
+              viewMode == NotebookViewMode.list)
+            SliverPadding(
+              padding: EdgeInsets.symmetric(horizontal: margin),
+              sliver: SliverList(
+                delegate: SliverChildBuilderDelegate(
+                  (context, index) {
+                    final nb = notebooks[index];
+                    return Padding(
+                      padding: const EdgeInsets.only(
+                        bottom: AppSpacing.sm,
+                      ),
+                      child: NotebookListTile(
+                        notebook: nb,
+                        onTap: () => context.go('/notebooks/${nb.id}'),
+                      ),
+                    );
+                  },
+                  childCount: notebooks.length,
+                ),
+              ),
+            ),
 
           const SliverToBoxAdapter(child: SizedBox(height: 120)),
         ],
       ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {},
+        child: const Icon(Icons.add),
+      ),
     );
   }
-}
-
-class _NotebookData {
-  const _NotebookData({
-    required this.id,
-    required this.title,
-    required this.subtitle,
-    required this.spineColor,
-  });
-
-  final String id;
-  final String title;
-  final String subtitle;
-  final Color spineColor;
 }
 
 /// New Notebook card with + icon.
@@ -153,7 +224,6 @@ class _NewNotebookCardState extends State<_NewNotebookCard> {
           clipBehavior: Clip.antiAlias,
           child: Column(
             children: [
-              // Cover area with + icon
               Expanded(
                 flex: 3,
                 child: AnimatedContainer(
@@ -162,20 +232,16 @@ class _NewNotebookCardState extends State<_NewNotebookCard> {
                       ? colorScheme.surfaceContainerHighest
                       : colorScheme.surfaceContainerHigh,
                   child: Center(
-                    child: AnimatedContainer(
-                      duration: AppConstants.durationMedium,
-                      child: Icon(
-                        Icons.add,
-                        size: 48,
-                        color: _isHovered
-                            ? colorScheme.primary
-                            : colorScheme.outlineVariant,
-                      ),
+                    child: Icon(
+                      Icons.add,
+                      size: 48,
+                      color: _isHovered
+                          ? colorScheme.primary
+                          : colorScheme.outlineVariant,
                     ),
                   ),
                 ),
               ),
-              // Title
               Expanded(
                 flex: 1,
                 child: Center(

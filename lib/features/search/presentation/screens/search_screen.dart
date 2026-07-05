@@ -1,27 +1,79 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../shared/widgets/search_input.dart';
+import '../../../../shared/widgets/empty_state.dart';
 import '../../../../shared/widgets/filter_chip_bar.dart';
-import '../../../../shared/widgets/note_list_item.dart';
-import '../../../../shared/widgets/ghost_outline_container.dart';
+import '../../../../shared/widgets/search_input.dart';
+import '../../providers/search_providers.dart';
+import '../../widgets/recent_searches_section.dart';
+import '../../widgets/search_results_list.dart';
+import '../../widgets/suggested_searches_section.dart';
 
 /// Smart Search screen matching Stitch design.
-/// Fullscreen focused search with filters and categorized results.
-class SearchScreen extends StatefulWidget {
+/// Fullscreen focused search with animated input, filters, recent/suggested
+/// searches, and live results backed by providers.
+class SearchScreen extends ConsumerStatefulWidget {
   const SearchScreen({super.key});
 
   @override
-  State<SearchScreen> createState() => _SearchScreenState();
+  ConsumerState<SearchScreen> createState() => _SearchScreenState();
 }
 
-class _SearchScreenState extends State<SearchScreen> {
-  int _selectedFilter = 1; // Notebooks selected by default
+class _SearchScreenState extends ConsumerState<SearchScreen> {
+  late final TextEditingController _textController;
+
+  @override
+  void initState() {
+    super.initState();
+    _textController = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _textController.dispose();
+    super.dispose();
+  }
+
+  void _onQueryChanged(String value) {
+    ref.read(searchControllerProvider.notifier).setQuery(value);
+  }
+
+  void _onSubmitted(String value) {
+    ref.read(recentSearchesProvider.notifier).commit(value);
+  }
+
+  void _selectTerm(String term) {
+    _textController.text = term;
+    _textController.selection = TextSelection.fromPosition(
+      TextPosition(offset: term.length),
+    );
+    ref.read(searchControllerProvider.notifier).setQuery(term);
+    ref.read(recentSearchesProvider.notifier).commit(term);
+  }
+
+  void _selectCategory(int index) {
+    const categories = [
+      SearchCategory.all,
+      SearchCategory.notebooks,
+      SearchCategory.notes,
+      SearchCategory.pdfs,
+      SearchCategory.tags,
+    ];
+    ref.read(searchControllerProvider.notifier).setCategory(categories[index]);
+  }
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
+    final searchState = ref.watch(searchControllerProvider);
+    final results = ref.watch(searchResultsProvider);
+    final hasQuery = searchState.query.trim().isNotEmpty;
+
+    final categoryIndex = SearchCategory.values.indexOf(searchState.category);
 
     return Scaffold(
       body: SafeArea(
@@ -31,91 +83,76 @@ class _SearchScreenState extends State<SearchScreen> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 800),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SizedBox(height: AppSpacing.xl),
 
                   // Search header
-                  Text(
-                    'InkFlow',
-                    style: AppTypography.headlineXl.copyWith(
-                      color: colorScheme.primary,
+                  Center(
+                    child: Text(
+                      'InkFlow',
+                      style: AppTypography.headlineXl.copyWith(
+                        color: colorScheme.primary,
+                      ),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    'Smart Search',
-                    style: AppTypography.bodyLg.copyWith(
-                      color: colorScheme.onSurfaceVariant,
+                  Center(
+                    child: Text(
+                      'Smart Search',
+                      style: AppTypography.bodyLg.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xl),
 
                   // Search input
-                  const SearchInput(autofocus: true),
+                  SearchInput(
+                    controller: _textController,
+                    autofocus: true,
+                    onChanged: _onQueryChanged,
+                    onSubmitted: _onSubmitted,
+                  ),
                   const SizedBox(height: AppSpacing.xl),
 
                   // Filter chips
                   FilterChipBar(
-                    labels: const ['Recent', 'Notebooks', 'Notes', 'Tags'],
+                    labels: const ['All', 'Notebooks', 'Notes', 'PDFs', 'Tags'],
                     icons: const [
-                      Icons.history,
+                      Icons.search,
                       Icons.book,
                       Icons.notes,
+                      Icons.picture_as_pdf_outlined,
                       Icons.sell,
                     ],
-                    selectedIndex: _selectedFilter,
-                    onSelected: (index) {
-                      setState(() => _selectedFilter = index);
-                    },
+                    selectedIndex: categoryIndex,
+                    onSelected: _selectCategory,
                   ),
                   const SizedBox(height: AppSpacing.xl),
 
-                  // Notebooks results
-                  _CategorySection(
-                    title: 'NOTEBOOKS',
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _SearchResultCard(
-                              icon: Icons.book,
-                              iconColor: colorScheme.primary,
-                              title: 'Project Alpha',
-                              subtitle: 'Last edited 2 hours ago',
-                            ),
-                          ),
-                          const SizedBox(width: AppSpacing.md),
-                          Expanded(
-                            child: _SearchResultCard(
-                              icon: Icons.book,
-                              iconColor: colorScheme.secondary,
-                              title: 'Meeting Notes 2024',
-                              subtitle: 'Last edited yesterday',
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
+                  // ─── Empty state: recent + suggested ───
+                  if (!hasQuery) ...[
+                    RecentSearchesSection(onTapSearch: _selectTerm),
+                    const SizedBox(height: AppSpacing.xl),
+                    SuggestedSearchesSection(onTapSuggestion: _selectTerm),
+                  ],
 
-                  // Notes results
-                  const _CategorySection(
-                    title: 'NOTES',
-                    children: [
-                      NoteListItem(
-                        title: 'Design System Overhaul Ideas',
+                  // ─── Results ───
+                  if (hasQuery && results.isNotEmpty)
+                    const SearchResultsList(),
+
+                  // ─── No results ───
+                  if (hasQuery && results.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.only(top: AppSpacing.xl),
+                      child: EmptyState(
+                        icon: Icons.search_off,
+                        title: 'No results found',
                         subtitle:
-                            'Thoughts on incorporating \'Analog Digitalism\' into the core components...',
+                            'Try a different search term or adjust your filters.',
                       ),
-                      SizedBox(height: AppSpacing.sm),
-                      NoteListItem(
-                        title: 'Client Brief: Q3 Marketing',
-                        subtitle:
-                            'Review the deliverables for the upcoming campaign launch next month.',
-                      ),
-                    ],
-                  ),
+                    ),
 
                   const SizedBox(height: 120),
                 ],
@@ -126,103 +163,12 @@ class _SearchScreenState extends State<SearchScreen> {
       ),
       // Back button
       floatingActionButton: FloatingActionButton.small(
-        onPressed: () => Navigator.of(context).pop(),
+        onPressed: () => context.canPop()
+            ? context.pop()
+            : context.go('/'),
         child: const Icon(Icons.arrow_back),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
-    );
-  }
-}
-
-class _CategorySection extends StatelessWidget {
-  const _CategorySection({required this.title, required this.children});
-
-  final String title;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = context.colorScheme;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-          decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(color: colorScheme.outlineVariant),
-            ),
-          ),
-          child: Text(
-            title,
-            style: AppTypography.labelMd.copyWith(
-              color: colorScheme.onSurfaceVariant,
-              letterSpacing: 2,
-            ),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        ...children,
-      ],
-    );
-  }
-}
-
-class _SearchResultCard extends StatelessWidget {
-  const _SearchResultCard({
-    required this.icon,
-    required this.iconColor,
-    required this.title,
-    required this.subtitle,
-  });
-
-  final IconData icon;
-  final Color iconColor;
-  final String title;
-  final String subtitle;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = context.colorScheme;
-
-    return GhostOutlineContainer(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(AppSpacing.sm),
-            decoration: BoxDecoration(
-              color: colorScheme.surfaceContainerLow,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(icon, color: iconColor),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: AppTypography.headlineMd.copyWith(
-                    color: colorScheme.onSurface,
-                    fontSize: 20,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  subtitle,
-                  style: AppTypography.bodyMd.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                    fontSize: 14,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'app_colors.dart';
 
 /// Shadow system matching the Stitch design patterns.
 abstract final class AppShadows {

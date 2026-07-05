@@ -29,7 +29,12 @@ class HomeScreen extends StatelessWidget {
           // ─── Header ───
           SliverToBoxAdapter(
             child: Padding(
-              padding: EdgeInsets.fromLTRB(margin, AppSpacing.xl, margin, AppSpacing.xl),
+              padding: EdgeInsets.fromLTRB(
+                margin,
+                AppSpacing.xl,
+                margin,
+                AppSpacing.xl,
+              ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.end,
@@ -122,7 +127,8 @@ class HomeScreen extends StatelessWidget {
                 children: [
                   FileCard(
                     title: 'Novel Chapter 4',
-                    subtitle: 'The protagonist finally reaches the edge of the known city, looking out...',
+                    subtitle:
+                        'The protagonist finally reaches the edge of the known city, looking out...',
                     icon: Icons.description,
                     iconColor: colorScheme.secondary,
                     timestamp: '2 hrs ago',
@@ -138,7 +144,8 @@ class HomeScreen extends StatelessWidget {
                   const SizedBox(width: AppSpacing.lg),
                   FileCard(
                     title: 'Meeting Notes: Q4',
-                    subtitle: '- Discuss timeline for release\n- Budget allocation review',
+                    subtitle:
+                        '- Discuss timeline for release\n- Budget allocation review',
                     icon: Icons.article,
                     iconColor: colorScheme.secondary,
                     timestamp: 'Oct 20',
@@ -150,9 +157,7 @@ class HomeScreen extends StatelessWidget {
           ),
 
           // Bottom padding for mobile nav
-          const SliverToBoxAdapter(
-            child: SizedBox(height: 120),
-          ),
+          const SliverToBoxAdapter(child: SizedBox(height: 120)),
         ],
       ),
     );
@@ -184,9 +189,7 @@ class _QuickCaptureCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.md),
           TextField(
             maxLines: 4,
-            style: AppTypography.bodyLg.copyWith(
-              color: colorScheme.onSurface,
-            ),
+            style: AppTypography.bodyLg.copyWith(color: colorScheme.onSurface),
             decoration: InputDecoration(
               hintText: 'Jot down a thought...',
               hintStyle: AppTypography.bodyLg.copyWith(
@@ -329,9 +332,7 @@ class _ScheduleItem extends StatelessWidget {
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(8),
-        border: Border(
-          left: BorderSide(color: borderColor, width: 4),
-        ),
+        border: Border(left: BorderSide(color: borderColor, width: 4)),
       ),
       child: Row(
         children: [

@@ -40,11 +40,7 @@ class SettingsTile extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Icon(
-                icon,
-                color: iconColor ?? colorScheme.primary,
-                size: 24,
-              ),
+              Icon(icon, color: iconColor ?? colorScheme.primary, size: 24),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(

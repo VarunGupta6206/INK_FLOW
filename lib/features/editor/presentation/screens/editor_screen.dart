@@ -60,11 +60,11 @@ class _EditorScreenState extends State<EditorScreen>
   }
 
   static const _tools = [
-    (icon: Icons.edit, label: 'Pen'),
-    (icon: Icons.draw, label: 'Pencil'),
-    (icon: Icons.highlight, label: 'Highlighter'),
-    (icon: Icons.auto_fix_off, label: 'Eraser'),
-    (icon: Icons.lasso_select, label: 'Lasso'),
+    _ToolItem(icon: Icons.edit, label: 'Pen'),
+    _ToolItem(icon: Icons.draw, label: 'Pencil'),
+    _ToolItem(icon: Icons.highlight, label: 'Highlighter'),
+    _ToolItem(icon: Icons.auto_fix_off, label: 'Eraser'),
+    _ToolItem(icon: Icons.text_fields, label: 'Text'),
   ];
 
   static const _inkColors = [
@@ -127,10 +127,11 @@ class _EditorScreenState extends State<EditorScreen>
                       const SizedBox(width: AppSpacing.md),
                       Text(
                         AppConstants.appName,
-                        style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                          color: colorScheme.primary,
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: Theme.of(context).textTheme.headlineMedium
+                            ?.copyWith(
+                              color: colorScheme.primary,
+                              fontWeight: FontWeight.bold,
+                            ),
                       ),
                       const Spacer(),
                       Text(
@@ -172,12 +173,11 @@ class _EditorScreenState extends State<EditorScreen>
                         vertical: AppSpacing.sm,
                       ),
                       decoration: BoxDecoration(
-                        color: colorScheme.surfaceContainerLowest
-                            .withValues(alpha: 0.9),
-                        borderRadius: BorderRadius.circular(100),
-                        border: Border.all(
-                          color: colorScheme.outlineVariant,
+                        color: colorScheme.surfaceContainerLowest.withValues(
+                          alpha: 0.9,
                         ),
+                        borderRadius: BorderRadius.circular(100),
+                        border: Border.all(color: colorScheme.outlineVariant),
                         boxShadow: AppShadows.toolbar,
                       ),
                       child: Row(
@@ -194,8 +194,7 @@ class _EditorScreenState extends State<EditorScreen>
                                 icon: entry.value.icon,
                                 isSelected: isSelected,
                                 onTap: () {
-                                  setState(
-                                      () => _selectedTool = entry.key);
+                                  setState(() => _selectedTool = entry.key);
                                 },
                               ),
                             );
@@ -213,16 +212,14 @@ class _EditorScreenState extends State<EditorScreen>
 
                           // Color palette
                           ..._inkColors.asMap().entries.map((entry) {
-                            final isSelected =
-                                _selectedColor == entry.key;
+                            final isSelected = _selectedColor == entry.key;
                             return Padding(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 4,
                               ),
                               child: GestureDetector(
                                 onTap: () {
-                                  setState(
-                                      () => _selectedColor = entry.key);
+                                  setState(() => _selectedColor = entry.key);
                                 },
                                 child: Container(
                                   width: 24,
@@ -232,16 +229,16 @@ class _EditorScreenState extends State<EditorScreen>
                                     shape: BoxShape.circle,
                                     border: isSelected
                                         ? Border.all(
-                                            color:
-                                                colorScheme.outlineVariant,
+                                            color: colorScheme.outlineVariant,
                                             width: 2,
                                           )
                                         : null,
                                     boxShadow: isSelected
                                         ? [
                                             BoxShadow(
-                                              color: entry.value
-                                                  .withValues(alpha: 0.4),
+                                              color: entry.value.withValues(
+                                                alpha: 0.4,
+                                              ),
                                               blurRadius: 4,
                                             ),
                                           ]
@@ -284,6 +281,14 @@ class _EditorScreenState extends State<EditorScreen>
   }
 }
 
+/// Tool descriptor used by the editor's floating toolbar.
+class _ToolItem {
+  const _ToolItem({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+}
+
 /// Tool button in the floating toolbar.
 class _ToolButton extends StatelessWidget {
   const _ToolButton({
@@ -319,7 +324,7 @@ class _ToolButton extends StatelessWidget {
               : null,
         ),
         transform: isSelected
-            ? (Matrix4.identity()..scale(0.95))
+            ? (Matrix4.identity()..scaleByDouble(0.95, 0.95, 1.0, 1.0))
             : Matrix4.identity(),
         transformAlignment: Alignment.center,
         child: Icon(
@@ -374,16 +379,22 @@ class _StrokePreviewPainter extends CustomPainter {
     final path1 = Path()
       ..moveTo(size.width * 0.2, size.height * 0.375)
       ..quadraticBezierTo(
-        size.width * 0.3, size.height * 0.3125,
-        size.width * 0.4, size.height * 0.4,
+        size.width * 0.3,
+        size.height * 0.3125,
+        size.width * 0.4,
+        size.height * 0.4,
       )
       ..quadraticBezierTo(
-        size.width * 0.5, size.height * 0.48,
-        size.width * 0.6, size.height * 0.35,
+        size.width * 0.5,
+        size.height * 0.48,
+        size.width * 0.6,
+        size.height * 0.35,
       )
       ..quadraticBezierTo(
-        size.width * 0.7, size.height * 0.24,
-        size.width * 0.8, size.height * 0.4375,
+        size.width * 0.7,
+        size.height * 0.24,
+        size.width * 0.8,
+        size.height * 0.4375,
       );
 
     canvas.drawPath(path1, paint);
@@ -397,12 +408,16 @@ class _StrokePreviewPainter extends CustomPainter {
     final path2 = Path()
       ..moveTo(size.width * 0.25, size.height * 0.5)
       ..quadraticBezierTo(
-        size.width * 0.35, size.height * 0.5625,
-        size.width * 0.45, size.height * 0.475,
+        size.width * 0.35,
+        size.height * 0.5625,
+        size.width * 0.45,
+        size.height * 0.475,
       )
       ..quadraticBezierTo(
-        size.width * 0.55, size.height * 0.39,
-        size.width * 0.65, size.height * 0.525,
+        size.width * 0.55,
+        size.height * 0.39,
+        size.width * 0.65,
+        size.height * 0.525,
       );
 
     canvas.drawPath(path2, paint2);

@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import '../theme/app_spacing.dart';
-import '../theme/app_typography.dart';
 
 /// Convenience extensions on BuildContext.
 extension ContextExtensions on BuildContext {

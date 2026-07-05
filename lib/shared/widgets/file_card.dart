@@ -44,7 +44,7 @@ class _FileCardState extends State<FileCard> {
           duration: AppConstants.durationMedium,
           curve: AppConstants.springCurve,
           transform: _isHovered
-              ? (Matrix4.identity()..translate(0.0, -4.0))
+              ? (Matrix4.identity()..translateByDouble(0.0, -4.0, 0.0, 1.0))
               : Matrix4.identity(),
           constraints: const BoxConstraints(
             minWidth: AppConstants.fileCardMinWidth,

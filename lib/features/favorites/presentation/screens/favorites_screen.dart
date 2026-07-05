@@ -6,7 +6,6 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/responsive_utils.dart';
 import '../../../../shared/widgets/notebook_card.dart';
 import '../../../../shared/widgets/section_header.dart';
-import '../../../../shared/widgets/empty_state.dart';
 
 /// Favorites screen showing favorited notebooks and notes.
 class FavoritesScreen extends StatelessWidget {
@@ -23,7 +22,12 @@ class FavoritesScreen extends StatelessWidget {
         slivers: [
           SliverToBoxAdapter(
             child: Padding(
-              padding: EdgeInsets.fromLTRB(margin, AppSpacing.xl, margin, AppSpacing.lg),
+              padding: EdgeInsets.fromLTRB(
+                margin,
+                AppSpacing.xl,
+                margin,
+                AppSpacing.lg,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -53,26 +57,29 @@ class FavoritesScreen extends StatelessWidget {
           SliverToBoxAdapter(
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: margin),
-              child: SectionHeader(title: 'Notebooks', actionLabel: 'View All'),
+              child: const SectionHeader(
+                title: 'Notebooks',
+                actionLabel: 'View All',
+              ),
             ),
           ),
           SliverPadding(
             padding: EdgeInsets.symmetric(horizontal: margin),
             sliver: SliverGrid(
               delegate: SliverChildListDelegate([
-                NotebookCard(
+                const NotebookCard(
                   id: 'fav-1',
                   title: 'Project Alpha',
                   subtitle: 'Updated 2h ago • 42 pages',
                   spineColor: AppColors.primary,
                 ),
-                NotebookCard(
+                const NotebookCard(
                   id: 'fav-2',
                   title: 'Daily Reflections',
                   subtitle: 'Updated yesterday • 128 pages',
                   spineColor: AppColors.secondary,
                 ),
-                NotebookCard(
+                const NotebookCard(
                   id: 'fav-3',
                   title: 'Design Ideas',
                   subtitle: 'Updated Oct 12 • 15 pages',

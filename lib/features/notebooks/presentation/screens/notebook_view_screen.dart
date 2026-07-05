@@ -18,9 +18,7 @@ class NotebookViewScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(
           'Project Alpha',
-          style: AppTypography.headlineMd.copyWith(
-            color: colorScheme.primary,
-          ),
+          style: AppTypography.headlineMd.copyWith(color: colorScheme.primary),
         ),
         leading: const BackButton(),
         actions: [
@@ -70,16 +68,23 @@ class NotebookViewScreen extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: AppSpacing.sm),
               child: ListTile(
                 leading: Icon(Icons.description, color: colorScheme.primary),
-                title: Text('Page ${index + 1}',
-                    style: AppTypography.bodyLg.copyWith(
-                      color: colorScheme.onSurface,
-                    )),
-                subtitle: Text('Edited ${index + 1} days ago',
-                    style: AppTypography.labelSm.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    )),
-                trailing: Icon(Icons.arrow_forward_ios,
-                    size: 16, color: colorScheme.outlineVariant),
+                title: Text(
+                  'Page ${index + 1}',
+                  style: AppTypography.bodyLg.copyWith(
+                    color: colorScheme.onSurface,
+                  ),
+                ),
+                subtitle: Text(
+                  'Edited ${index + 1} days ago',
+                  style: AppTypography.labelSm.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                trailing: Icon(
+                  Icons.arrow_forward_ios,
+                  size: 16,
+                  color: colorScheme.outlineVariant,
+                ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
                   side: BorderSide(color: colorScheme.outlineVariant),

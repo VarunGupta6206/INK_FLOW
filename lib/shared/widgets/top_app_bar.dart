@@ -28,7 +28,8 @@ class InkTopAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
-    final isMobile = ResponsiveUtils.getDeviceType(context) == DeviceType.mobile;
+    final isMobile =
+        ResponsiveUtils.getDeviceType(context) == DeviceType.mobile;
 
     return SafeArea(
       bottom: false,
@@ -42,10 +43,7 @@ class InkTopAppBar extends StatelessWidget implements PreferredSizeWidget {
             if (isMobile && showMenuButton)
               IconButton(
                 onPressed: onMenuPressed,
-                icon: Icon(
-                  Icons.menu,
-                  color: colorScheme.primary,
-                ),
+                icon: Icon(Icons.menu, color: colorScheme.primary),
               ),
             if (isMobile)
               Expanded(
@@ -71,13 +69,8 @@ class InkTopAppBar extends StatelessWidget implements PreferredSizeWidget {
             if (onSearchPressed != null)
               IconButton(
                 onPressed: onSearchPressed,
-                icon: Icon(
-                  Icons.search,
-                  color: colorScheme.onSurfaceVariant,
-                ),
-                style: IconButton.styleFrom(
-                  shape: const CircleBorder(),
-                ),
+                icon: Icon(Icons.search, color: colorScheme.onSurfaceVariant),
+                style: IconButton.styleFrom(shape: const CircleBorder()),
               ),
 
             if (actions != null) ...actions!,

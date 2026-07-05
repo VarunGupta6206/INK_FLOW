@@ -30,9 +30,7 @@ class SearchInput extends StatelessWidget {
       autofocus: autofocus,
       onChanged: onChanged,
       onSubmitted: onSubmitted,
-      style: AppTypography.headlineMd.copyWith(
-        color: colorScheme.onSurface,
-      ),
+      style: AppTypography.headlineMd.copyWith(color: colorScheme.onSurface),
       decoration: InputDecoration(
         hintText: hintText,
         hintStyle: AppTypography.headlineMd.copyWith(
@@ -40,11 +38,7 @@ class SearchInput extends StatelessWidget {
         ),
         prefixIcon: Padding(
           padding: const EdgeInsets.only(right: AppSpacing.md),
-          child: Icon(
-            Icons.search,
-            size: 28,
-            color: colorScheme.outline,
-          ),
+          child: Icon(Icons.search, size: 28, color: colorScheme.outline),
         ),
         prefixIconConstraints: const BoxConstraints(
           minWidth: 64,
@@ -52,20 +46,12 @@ class SearchInput extends StatelessWidget {
         ),
         border: InputBorder.none,
         enabledBorder: UnderlineInputBorder(
-          borderSide: BorderSide(
-            color: colorScheme.outlineVariant,
-            width: 1,
-          ),
+          borderSide: BorderSide(color: colorScheme.outlineVariant, width: 1),
         ),
         focusedBorder: UnderlineInputBorder(
-          borderSide: BorderSide(
-            color: colorScheme.primary,
-            width: 2,
-          ),
+          borderSide: BorderSide(color: colorScheme.primary, width: 2),
         ),
-        contentPadding: const EdgeInsets.symmetric(
-          vertical: AppSpacing.lg,
-        ),
+        contentPadding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
       ),
     );
   }

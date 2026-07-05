@@ -22,11 +22,31 @@ class InkNavigationDrawer extends StatelessWidget {
   final VoidCallback onToggle;
 
   static const _destinations = [
-    _NavItem(icon: Icons.home_outlined, selectedIcon: Icons.home, label: 'Home'),
-    _NavItem(icon: Icons.book_outlined, selectedIcon: Icons.book, label: 'Notebooks'),
-    _NavItem(icon: Icons.star_outline, selectedIcon: Icons.star, label: 'Favorites'),
-    _NavItem(icon: Icons.sell_outlined, selectedIcon: Icons.sell, label: 'Tags'),
-    _NavItem(icon: Icons.settings_outlined, selectedIcon: Icons.settings, label: 'Settings'),
+    _NavItem(
+      icon: Icons.home_outlined,
+      selectedIcon: Icons.home,
+      label: 'Home',
+    ),
+    _NavItem(
+      icon: Icons.book_outlined,
+      selectedIcon: Icons.book,
+      label: 'Notebooks',
+    ),
+    _NavItem(
+      icon: Icons.star_outline,
+      selectedIcon: Icons.star,
+      label: 'Favorites',
+    ),
+    _NavItem(
+      icon: Icons.sell_outlined,
+      selectedIcon: Icons.sell,
+      label: 'Tags',
+    ),
+    _NavItem(
+      icon: Icons.settings_outlined,
+      selectedIcon: Icons.settings,
+      label: 'Settings',
+    ),
   ];
 
   @override
@@ -37,10 +57,7 @@ class InkNavigationDrawer extends StatelessWidget {
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerLow,
         border: Border(
-          right: BorderSide(
-            color: colorScheme.outlineVariant,
-            width: 1,
-          ),
+          right: BorderSide(color: colorScheme.outlineVariant, width: 1),
         ),
         borderRadius: const BorderRadius.only(
           topRight: Radius.circular(12),
@@ -100,9 +117,7 @@ class InkNavigationDrawer extends StatelessWidget {
             // ─── Navigation Items ───
             Expanded(
               child: ListView.builder(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.sm,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
                 itemCount: _destinations.length,
                 itemBuilder: (context, index) {
                   final item = _destinations[index];
@@ -184,7 +199,7 @@ class _DrawerItem extends StatelessWidget {
           child: AnimatedContainer(
             duration: AppConstants.durationMedium,
             curve: AppConstants.springCurve,
-            padding: EdgeInsets.symmetric(
+            padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.md,
               vertical: AppSpacing.sm,
             ),
@@ -195,7 +210,7 @@ class _DrawerItem extends StatelessWidget {
               borderRadius: BorderRadius.circular(8),
             ),
             transform: isSelected
-                ? Matrix4.translationValues(4, 0, 0)
+                ? (Matrix4.identity()..translateByDouble(4.0, 0.0, 0.0, 1.0))
                 : Matrix4.identity(),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -216,8 +231,9 @@ class _DrawerItem extends StatelessWidget {
                         color: isSelected
                             ? colorScheme.onSecondaryContainer
                             : colorScheme.onSurfaceVariant,
-                        fontWeight:
-                            isSelected ? FontWeight.w600 : FontWeight.w500,
+                        fontWeight: isSelected
+                            ? FontWeight.w600
+                            : FontWeight.w500,
                       ),
                       overflow: TextOverflow.ellipsis,
                     ),

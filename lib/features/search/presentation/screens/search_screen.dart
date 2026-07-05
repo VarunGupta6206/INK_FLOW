@@ -100,7 +100,7 @@ class _SearchScreenState extends State<SearchScreen> {
                   const SizedBox(height: AppSpacing.lg),
 
                   // Notes results
-                  _CategorySection(
+                  const _CategorySection(
                     title: 'NOTES',
                     children: [
                       NoteListItem(
@@ -108,7 +108,7 @@ class _SearchScreenState extends State<SearchScreen> {
                         subtitle:
                             'Thoughts on incorporating \'Analog Digitalism\' into the core components...',
                       ),
-                      const SizedBox(height: AppSpacing.sm),
+                      SizedBox(height: AppSpacing.sm),
                       NoteListItem(
                         title: 'Client Brief: Q3 Marketing',
                         subtitle:
@@ -135,10 +135,7 @@ class _SearchScreenState extends State<SearchScreen> {
 }
 
 class _CategorySection extends StatelessWidget {
-  const _CategorySection({
-    required this.title,
-    required this.children,
-  });
+  const _CategorySection({required this.title, required this.children});
 
   final String title;
   final List<Widget> children;

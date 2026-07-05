@@ -48,7 +48,7 @@ class _NotebookCardState extends State<NotebookCard> {
             duration: AppConstants.durationMedium,
             curve: AppConstants.springCurve,
             transform: _isHovered
-                ? (Matrix4.identity()..translate(0.0, -2.0))
+                ? (Matrix4.identity()..translateByDouble(0.0, -2.0, 0.0, 1.0))
                 : Matrix4.identity(),
             decoration: BoxDecoration(
               color: colorScheme.surfaceContainerLowest,
@@ -103,8 +103,9 @@ class _NotebookCardState extends State<NotebookCard> {
                               end: Alignment.bottomCenter,
                               colors: [
                                 Colors.transparent,
-                                colorScheme.surfaceContainerLowest
-                                    .withValues(alpha: 0.5),
+                                colorScheme.surfaceContainerLowest.withValues(
+                                  alpha: 0.5,
+                                ),
                               ],
                             ),
                           ),

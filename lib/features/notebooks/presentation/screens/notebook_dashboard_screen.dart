@@ -47,7 +47,12 @@ class NotebookDashboardScreen extends StatelessWidget {
           // ─── Header ───
           SliverToBoxAdapter(
             child: Padding(
-              padding: EdgeInsets.fromLTRB(margin, AppSpacing.lg, margin, AppSpacing.lg),
+              padding: EdgeInsets.fromLTRB(
+                margin,
+                AppSpacing.lg,
+                margin,
+                AppSpacing.lg,
+              ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -73,23 +78,20 @@ class NotebookDashboardScreen extends StatelessWidget {
           SliverPadding(
             padding: EdgeInsets.symmetric(horizontal: margin),
             sliver: SliverGrid(
-              delegate: SliverChildBuilderDelegate(
-                (context, index) {
-                  if (index < _mockNotebooks.length) {
-                    final notebook = _mockNotebooks[index];
-                    return NotebookCard(
-                      id: notebook.id,
-                      title: notebook.title,
-                      subtitle: notebook.subtitle,
-                      spineColor: notebook.spineColor,
-                      onTap: () => context.go('/notebooks/${notebook.id}'),
-                    );
-                  }
-                  // New Notebook card
-                  return _NewNotebookCard();
-                },
-                childCount: _mockNotebooks.length + 1,
-              ),
+              delegate: SliverChildBuilderDelegate((context, index) {
+                if (index < _mockNotebooks.length) {
+                  final notebook = _mockNotebooks[index];
+                  return NotebookCard(
+                    id: notebook.id,
+                    title: notebook.title,
+                    subtitle: notebook.subtitle,
+                    spineColor: notebook.spineColor,
+                    onTap: () => context.go('/notebooks/${notebook.id}'),
+                  );
+                }
+                // New Notebook card
+                return _NewNotebookCard();
+              }, childCount: _mockNotebooks.length + 1),
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: columns,
                 mainAxisSpacing: AppSpacing.gutter,

@@ -1,3 +1,5 @@
+import 'package:flutter/animation.dart';
+
 /// App-wide constants for InkFlow.
 abstract final class AppConstants {
   /// Navigation drawer width on desktop.

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../core/extensions/context_extensions.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 
@@ -22,8 +21,6 @@ class TagChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = context.colorScheme;
-
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -49,16 +46,10 @@ class TagChip extends StatelessWidget {
               Container(
                 width: 8,
                 height: 8,
-                decoration: BoxDecoration(
-                  color: color,
-                  shape: BoxShape.circle,
-                ),
+                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
               ),
               const SizedBox(width: AppSpacing.sm),
-              Text(
-                label,
-                style: AppTypography.labelMd.copyWith(color: color),
-              ),
+              Text(label, style: AppTypography.labelMd.copyWith(color: color)),
               if (onDelete != null) ...[
                 const SizedBox(width: AppSpacing.xs),
                 GestureDetector(

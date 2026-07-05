@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'app_colors.dart';
 import 'app_typography.dart';
@@ -7,15 +8,15 @@ import 'app_typography.dart';
 abstract final class AppTheme {
   /// Light theme matching Stitch "Analog Digitalism" design.
   static ThemeData get light => _buildTheme(
-        colorScheme: AppColors.lightColorScheme,
-        brightness: Brightness.light,
-      );
+    colorScheme: AppColors.lightColorScheme,
+    brightness: Brightness.light,
+  );
 
   /// Dark theme with inverted color scheme.
   static ThemeData get dark => _buildTheme(
-        colorScheme: AppColors.darkColorScheme,
-        brightness: Brightness.dark,
-      );
+    colorScheme: AppColors.darkColorScheme,
+    brightness: Brightness.dark,
+  );
 
   static ThemeData _buildTheme({
     required ColorScheme colorScheme,
@@ -69,15 +70,9 @@ abstract final class AppTheme {
         height: 64,
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return IconThemeData(
-              color: colorScheme.onPrimary,
-              size: 24,
-            );
+            return IconThemeData(color: colorScheme.onPrimary, size: 24);
           }
-          return IconThemeData(
-            color: colorScheme.onSurfaceVariant,
-            size: 24,
-          );
+          return IconThemeData(color: colorScheme.onSurfaceVariant, size: 24);
         }),
       ),
 
@@ -111,10 +106,7 @@ abstract final class AppTheme {
         border: InputBorder.none,
         enabledBorder: InputBorder.none,
         focusedBorder: UnderlineInputBorder(
-          borderSide: BorderSide(
-            color: colorScheme.primary,
-            width: 2,
-          ),
+          borderSide: BorderSide(color: colorScheme.primary, width: 2),
         ),
         hintStyle: AppTypography.bodyLg.copyWith(
           color: colorScheme.outlineVariant,
@@ -131,10 +123,7 @@ abstract final class AppTheme {
       ),
 
       // ─── Icon ───
-      iconTheme: IconThemeData(
-        color: colorScheme.onSurfaceVariant,
-        size: 24,
-      ),
+      iconTheme: IconThemeData(color: colorScheme.onSurfaceVariant, size: 24),
 
       // ─── Divider ───
       dividerTheme: DividerThemeData(

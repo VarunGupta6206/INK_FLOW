@@ -19,11 +19,31 @@ class InkBottomNavBar extends StatelessWidget {
   final ValueChanged<int> onDestinationSelected;
 
   static const _items = [
-    _BottomNavItem(icon: Icons.home_outlined, selectedIcon: Icons.home, label: 'Home'),
-    _BottomNavItem(icon: Icons.book_outlined, selectedIcon: Icons.book, label: 'Notebooks'),
-    _BottomNavItem(icon: Icons.star_outline, selectedIcon: Icons.star, label: 'Favorites'),
-    _BottomNavItem(icon: Icons.sell_outlined, selectedIcon: Icons.sell, label: 'Tags'),
-    _BottomNavItem(icon: Icons.settings_outlined, selectedIcon: Icons.settings, label: 'Settings'),
+    _BottomNavItem(
+      icon: Icons.home_outlined,
+      selectedIcon: Icons.home,
+      label: 'Home',
+    ),
+    _BottomNavItem(
+      icon: Icons.book_outlined,
+      selectedIcon: Icons.book,
+      label: 'Notebooks',
+    ),
+    _BottomNavItem(
+      icon: Icons.star_outline,
+      selectedIcon: Icons.star,
+      label: 'Favorites',
+    ),
+    _BottomNavItem(
+      icon: Icons.sell_outlined,
+      selectedIcon: Icons.sell,
+      label: 'Tags',
+    ),
+    _BottomNavItem(
+      icon: Icons.settings_outlined,
+      selectedIcon: Icons.settings,
+      label: 'Settings',
+    ),
   ];
 
   @override
@@ -50,10 +70,7 @@ class InkBottomNavBar extends StatelessWidget {
             decoration: BoxDecoration(
               color: colorScheme.surfaceContainerLowest.withValues(alpha: 0.8),
               borderRadius: BorderRadius.circular(100),
-              border: Border.all(
-                color: colorScheme.outlineVariant,
-                width: 1,
-              ),
+              border: Border.all(color: colorScheme.outlineVariant, width: 1),
               boxShadow: AppShadows.bottomNav,
             ),
             child: Row(
@@ -146,9 +163,7 @@ class _BottomNavButtonState extends State<_BottomNavButton>
           curve: AppConstants.springCurve,
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: widget.isSelected
-                ? colorScheme.primary
-                : Colors.transparent,
+            color: widget.isSelected ? colorScheme.primary : Colors.transparent,
             shape: BoxShape.circle,
           ),
           child: Icon(

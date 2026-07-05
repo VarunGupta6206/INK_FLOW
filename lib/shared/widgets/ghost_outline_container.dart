@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/extensions/context_extensions.dart';
 import '../../core/theme/app_spacing.dart';
-import '../../core/theme/app_typography.dart';
 
 /// Ghost outline container — reusable surface with subtle border + ambient shadow.
 /// Used across Quick Capture, Calendar, cards throughout the app.

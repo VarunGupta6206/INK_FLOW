@@ -2,10 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_constants.dart';
-import '../../core/extensions/context_extensions.dart';
 import '../../core/router/app_router.dart';
-import '../../core/theme/app_spacing.dart';
-import '../../core/theme/app_typography.dart';
 import '../../core/utils/responsive_utils.dart';
 import 'ink_navigation_drawer.dart';
 import 'bottom_nav_bar.dart';

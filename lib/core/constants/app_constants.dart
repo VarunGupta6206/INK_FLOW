@@ -51,4 +51,30 @@ abstract final class AppConstants {
 
   /// Subtle spring curve.
   static const Curve subtleSpring = Curves.easeOutBack;
+
+  // ─── Editor ───
+
+  /// Default canvas logical width (infinite-feel with scroll).
+  static const double canvasWidth = 2048;
+
+  /// Default canvas logical height.
+  static const double canvasHeight = 2048;
+
+  /// Page navigator sidebar width.
+  static const double pageNavigatorWidth = 120;
+
+  /// Auto-save debounce duration in seconds.
+  static const int autoSaveDebounceSeconds = 5;
+
+  /// Minimum stroke thickness in points.
+  static const double minStrokeThickness = 1.0;
+
+  /// Maximum stroke thickness in points.
+  static const double maxStrokeThickness = 24.0;
+
+  /// Minimum canvas zoom scale.
+  static const double canvasMinScale = 0.5;
+
+  /// Maximum canvas zoom scale.
+  static const double canvasMaxScale = 4.0;
 }

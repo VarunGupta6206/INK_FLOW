@@ -99,6 +99,31 @@ abstract final class AppColors {
   static const Color inkDeepNavy = Color(0xFF162839);
   static const Color inkRed = Color(0xFFBA1A1A);
   static const Color inkGold = Color(0xFF735C00);
+  static const Color inkBlack = Color(0xFF1B1C1C);
+  static const Color inkCharcoal = Color(0xFF3A3D3E);
+  static const Color inkSlate = Color(0xFF43474C);
+  static const Color inkForest = Color(0xFF2D6A4F);
+  static const Color inkTeal = Color(0xFF0F7B6C);
+  static const Color inkOcean = Color(0xFF1565C0);
+  static const Color inkPlum = Color(0xFF6A1B9A);
+  static const Color inkRose = Color(0xFFC62828);
+  static const Color inkAmber = Color(0xFFFFA000);
+
+  /// Curated 12-color palette for the editor color picker.
+  static const List<Color> editorPalette = [
+    inkBlack,
+    inkDeepNavy,
+    inkCharcoal,
+    inkSlate,
+    inkForest,
+    inkTeal,
+    inkOcean,
+    inkPlum,
+    inkRed,
+    inkRose,
+    inkGold,
+    inkAmber,
+  ];
 
   // ──────────────────────────────────────────────
   // Material 3 Color Schemes

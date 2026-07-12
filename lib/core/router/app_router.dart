@@ -69,13 +69,33 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) => const SearchScreen(),
     ),
 
-    // ─── Editor (no shell — fullscreen canvas) ───
+    // ─── Editor (no shell — fullscreen canvas with slide-up) ───
     GoRoute(
       parentNavigatorKey: _rootNavigatorKey,
       path: AppRoutes.editor,
-      builder: (context, state) {
+      pageBuilder: (context, state) {
         final id = state.pathParameters['id'] ?? '';
-        return EditorScreen(notebookId: id);
+        final noteId = state.uri.queryParameters['noteId'];
+        return CustomTransitionPage(
+          key: state.pageKey,
+          child: EditorScreen(notebookId: id, noteId: noteId),
+          transitionsBuilder: (context, animation, secondaryAnimation, child) {
+            final curvedAnimation = CurvedAnimation(
+              parent: animation,
+              curve: Curves.easeOutCubic,
+            );
+            return SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(0, 0.05),
+                end: Offset.zero,
+              ).animate(curvedAnimation),
+              child: FadeTransition(
+                opacity: curvedAnimation,
+                child: child,
+              ),
+            );
+          },
+        );
       },
     ),
 

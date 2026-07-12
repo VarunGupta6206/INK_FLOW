@@ -1,5 +1,6 @@
 import 'package:get_it/get_it.dart';
 
+import '../../features/editor/data/editor_repository.dart';
 import '../../features/home/data/home_repositories.dart';
 import '../../features/notebooks/data/note_repository.dart';
 import '../../features/notebooks/data/notebook_repository.dart';
@@ -21,4 +22,9 @@ Future<void> configureDependencies() async {
   );
   getIt.registerLazySingleton<PdfRepository>(() => const MockPdfRepository());
   getIt.registerLazySingleton<TagRepository>(() => const MockTagRepository());
+
+  // ─── Editor ───
+  getIt.registerLazySingleton<EditorRepository>(
+    () => MockEditorRepository(),
+  );
 }
